@@ -3,7 +3,7 @@ name: Recopier le troisième espace de Dix Mille Escales
 # 01/12/2026 : la moitié des fichiers des villes (lieux.json.gz, donnees.json.gz) de Dix Mille Escales est rangée ici,
 # l'autre moitié dans le deuxième espace (https://pablopacaut17-sudo.github.io/dme-donnees/). Le site les lit sur
 # raw.githubusercontent.com. Toutes les heures, si la branche espace3 du dépôt dix-mille-escales a changé,
-# elle est recopiée ici (main remplacée, sans historique, pour ne pas accumuler les anciennes versions).
+# elle est recopiée ici dans la branche « donnees » (remplacée à chaque fois, sans historique). La branche main ne garde que ce robot.
 
 on:
   schedule:
@@ -24,7 +24,7 @@ jobs:
         id: v
         run: |
           src=$(curl -fsSL https://raw.githubusercontent.com/pablopacaut17-sudo/dix-mille-escales/espace3/version.txt || echo "")
-          ici=$(curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/version.txt || echo "")
+          ici=$(curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/donnees/version.txt || echo "")
           echo "Source : $src ; ici : $ici"
           if [ -z "$src" ] || [ "$src" = "$ici" ]; then echo "copier=0" >> $GITHUB_OUTPUT; else echo "copier=1" >> $GITHUB_OUTPUT; fi
       - name: Recopier
@@ -37,9 +37,8 @@ jobs:
           Moitié des fichiers des villes (lieux.json.gz, donnees.json.gz) du guide [Dix Mille Escales](https://pablopacaut17-sudo.github.io/dix-mille-escales/),
           recopiée automatiquement depuis la branche espace3 du dépôt dix-mille-escales. Ne pas modifier à la main.
           TXT
-          mkdir -p .github/workflows && curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/.github/workflows/recopier.yml" -o .github/workflows/recopier.yml
-          git init -q -b main
+          git init -q -b donnees
           git config user.name "robot-dix-mille-escales"; git config user.email "robot-dix-mille-escales@users.noreply.github.com"
           git add -A && git commit -qm "Troisième espace : $(cat version.txt)"
           du -sm .
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" main
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" donnees
